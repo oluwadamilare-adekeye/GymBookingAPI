@@ -1,12 +1,24 @@
+using GymBookingAPI.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddDbContext<GymContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("GymDb")));
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Apply any pending migrations on startup, so the DB is created with seed data automatically
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<GymContext>();
+    db.Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
