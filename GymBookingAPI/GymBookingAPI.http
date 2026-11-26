@@ -1,0 +1,6 @@
+@GymBookingAPI_HostAddress = http://localhost:5068
+
+GET {{GymBookingAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
