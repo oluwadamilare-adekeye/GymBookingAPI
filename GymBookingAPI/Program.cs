@@ -1,5 +1,6 @@
 using GymBookingAPI.Data;
 using Microsoft.EntityFrameworkCore;
+using GymBookingAPI.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddDbContext<GymContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("GymDb")));
+builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
 
 builder.Services.AddOpenApi();
 
