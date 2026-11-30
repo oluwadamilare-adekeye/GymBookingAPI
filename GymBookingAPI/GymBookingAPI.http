@@ -1,6 +1,43 @@
-@GymBookingAPI_HostAddress = http://localhost:5068
+@host = http://localhost:5068
 
-GET {{GymBookingAPI_HostAddress}}/weatherforecast/
-Accept: application/json
+### Trainers: get all (200)
+GET {{host}}/api/trainers
 
-###
+### Trainers: not found (404)
+GET {{host}}/api/trainers/99
+
+### Trainers: create (201)
+POST {{host}}/api/trainers
+Content-Type: application/json
+
+{ "name": "Emma Doyle", "email": "emma@gym.ie", "speciality": "Pilates" }
+
+### Trainers: duplicate email (409)
+POST {{host}}/api/trainers
+Content-Type: application/json
+
+{ "name": "Copy", "email": "aoife@gym.ie", "speciality": "HIIT" }
+
+### Trainers: delete trainer with classes (409)
+DELETE {{host}}/api/trainers/1
+
+### Classes: get all (200)
+GET {{host}}/api/classes
+
+### Classes: create (201)
+POST {{host}}/api/classes
+Content-Type: application/json
+
+{ "title": "Spin", "startTime": "2026-12-09T19:00:00", "capacity": 10, "trainerId": 2 }
+
+### Classes: trainer doesn't exist (400)
+POST {{host}}/api/classes
+Content-Type: application/json
+
+{ "title": "Ghost class", "startTime": "2026-12-09T19:00:00", "capacity": 10, "trainerId": 99 }
+
+### Classes: invalid capacity (400)
+POST {{host}}/api/classes
+Content-Type: application/json
+
+{ "title": "Bad", "startTime": "2026-12-09T19:00:00", "capacity": 0, "trainerId": 1 }
