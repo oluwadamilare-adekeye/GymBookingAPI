@@ -10,6 +10,7 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<GymContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("GymDb")));
 builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+builder.Services.AddScoped<IGymClassRepository, GymClassRepository>();
 
 builder.Services.AddOpenApi();
 
