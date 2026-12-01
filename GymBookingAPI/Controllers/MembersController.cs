@@ -1,11 +1,13 @@
 ﻿using GymBookingAPI.Dtos;
 using GymBookingAPI.Mappings;
 using GymBookingAPI.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymBookingAPI.Controllers;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/[controller]")]
 public class MembersController(IMemberRepository repo) : ControllerBase
 {
@@ -25,7 +27,7 @@ public class MembersController(IMemberRepository repo) : ControllerBase
         return member is null ? NotFound() : Ok(member.ToDto());
     }
 
-    /// <summary>Registers a new member.</summary>
+    /// <summary>Creates a member (users register via /api/auth/register).</summary>
     [HttpPost]
     public async Task<ActionResult<MemberDto>> Create(CreateMemberDto dto)
     {

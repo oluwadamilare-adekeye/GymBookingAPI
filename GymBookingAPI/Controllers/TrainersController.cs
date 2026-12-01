@@ -1,15 +1,17 @@
 ﻿using GymBookingAPI.Dtos;
 using GymBookingAPI.Mappings;
 using GymBookingAPI.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymBookingAPI.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class TrainersController(ITrainerRepository repo) : ControllerBase
 {
-    // GET api/trainers
+    /// <summary>Gets all trainers.</summary>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<TrainerDto>>> GetAll()
     {
@@ -17,7 +19,7 @@ public class TrainersController(ITrainerRepository repo) : ControllerBase
         return Ok(trainers.Select(t => t.ToDto()));
     }
 
-    // GET api/trainers/5
+    /// <summary>Gets one trainer by id.</summary>
     [HttpGet("{id:int}")]
     public async Task<ActionResult<TrainerDto>> GetById(int id)
     {
@@ -25,8 +27,9 @@ public class TrainersController(ITrainerRepository repo) : ControllerBase
         return trainer is null ? NotFound() : Ok(trainer.ToDto());
     }
 
-    // POST api/trainers
+    /// <summary>Creates a trainer (admin only).</summary>
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<TrainerDto>> Create(CreateTrainerDto dto)
     {
         if (await repo.EmailExistsAsync(dto.Email))
@@ -37,8 +40,9 @@ public class TrainersController(ITrainerRepository repo) : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = trainer.Id }, trainer.ToDto());
     }
 
-    // PUT api/trainers/5
+    /// <summary>Updates a trainer (admin only).</summary>
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int id, UpdateTrainerDto dto)
     {
         var trainer = await repo.GetByIdAsync(id);
@@ -52,8 +56,9 @@ public class TrainersController(ITrainerRepository repo) : ControllerBase
         return NoContent();
     }
 
-    // DELETE api/trainers/5
+    /// <summary>Deletes a trainer with no classes (admin only).</summary>
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var trainer = await repo.GetByIdAsync(id);

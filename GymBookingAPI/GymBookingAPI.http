@@ -1,97 +1,181 @@
 @host = http://localhost:5068
 
-### Trainers: get all (200)
+### Auth: no token (401)
 GET {{host}}/api/trainers
+
+### Auth: wrong password (401)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@gym.ie", "password": "wrong" }
+
+### Auth: login as admin (200)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@gym.ie", "password": "Admin123!" }
+
+> {% client.global.set("adminToken", response.body.token); %}
+
+### Auth: register a user (200 first time, 409 after)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Test User", "email": "test@example.com", "password": "Password1!" }
+
+### Auth: login as user (200)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "test@example.com", "password": "Password1!" }
+
+> {% client.global.set("userToken", response.body.token); client.global.set("myMemberId", response.body.memberId); %}
+
+### Trainers: get all as user (200)
+GET {{host}}/api/trainers
+Authorization: Bearer {{userToken}}
+
+### Trainers: create as user (403)
+POST {{host}}/api/trainers
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "name": "Not Allowed", "email": "no@gym.ie", "speciality": "None" }
 
 ### Trainers: not found (404)
 GET {{host}}/api/trainers/99
+Authorization: Bearer {{adminToken}}
 
-### Trainers: create (201)
+### Trainers: create as admin (201)
 POST {{host}}/api/trainers
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "name": "Emma Doyle", "email": "emma@gym.ie", "speciality": "Pilates" }
 
 ### Trainers: duplicate email (409)
 POST {{host}}/api/trainers
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "name": "Copy", "email": "aoife@gym.ie", "speciality": "HIIT" }
 
 ### Trainers: delete trainer with classes (409)
 DELETE {{host}}/api/trainers/1
+Authorization: Bearer {{adminToken}}
 
 ### Classes: get all (200)
 GET {{host}}/api/classes
+Authorization: Bearer {{userToken}}
 
 ### Classes: create (201)
 POST {{host}}/api/classes
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "title": "Spin", "startTime": "2026-12-09T19:00:00", "capacity": 10, "trainerId": 2 }
 
 ### Classes: trainer doesn't exist (400)
 POST {{host}}/api/classes
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "title": "Ghost class", "startTime": "2026-12-09T19:00:00", "capacity": 10, "trainerId": 99 }
 
 ### Classes: invalid capacity (400)
 POST {{host}}/api/classes
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "title": "Bad", "startTime": "2026-12-09T19:00:00", "capacity": 0, "trainerId": 1 }
 
-### Members: get all (200)
+### Members: get all as user (403)
 GET {{host}}/api/members
+Authorization: Bearer {{userToken}}
+
+### Members: get all as admin (200)
+GET {{host}}/api/members
+Authorization: Bearer {{adminToken}}
 
 ### Members: create (201)
 POST {{host}}/api/members
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "name": "Liam Doyle", "email": "liam@example.com" }
 
 ### Members: duplicate email (409)
 POST {{host}}/api/members
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "name": "Copy", "email": "sean@example.com" }
 
 ### Members: update (204)
 PUT {{host}}/api/members/2
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "name": "Niamh Kelly-Byrne", "email": "niamh@example.com" }
 
 ### Members: not found (404)
 DELETE {{host}}/api/members/99
+Authorization: Bearer {{adminToken}}
 
-### Bookings: get all (200)
+### Bookings: user books themselves (201)
+POST {{host}}/api/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "memberId": {{myMemberId}}, "gymClassId": 2 }
+
+### Bookings: user books for someone else (403)
+POST {{host}}/api/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "memberId": 1, "gymClassId": 2 }
+
+### Bookings: user cancels someone else's booking (403)
+DELETE {{host}}/api/bookings/2
+Authorization: Bearer {{userToken}}
+
+### Bookings: user gets all bookings (403)
 GET {{host}}/api/bookings
+Authorization: Bearer {{userToken}}
+
+### Bookings: admin gets all (200)
+GET {{host}}/api/bookings
+Authorization: Bearer {{adminToken}}
 
 ### Bookings: book Sean into Evening Circuits (201) - class now full
 POST {{host}}/api/bookings
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "memberId": 1, "gymClassId": 3 }
 
 ### Bookings: class full (409)
 POST {{host}}/api/bookings
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "memberId": 3, "gymClassId": 3 }
 
 ### Bookings: already booked (409)
 POST {{host}}/api/bookings
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "memberId": 1, "gymClassId": 1 }
 
 ### Bookings: class doesn't exist (404)
 POST {{host}}/api/bookings
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 { "memberId": 1, "gymClassId": 99 }
 
 ### Bookings: cancel (204)
 DELETE {{host}}/api/bookings/1
+Authorization: Bearer {{adminToken}}
