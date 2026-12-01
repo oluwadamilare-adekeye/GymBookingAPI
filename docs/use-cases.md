@@ -1,34 +1,42 @@
 ﻿# Gym Booking API – Use Cases
 
 ## Actors
-- **Admin** – manages trainers, classes and members
-- **Member** – registers, logs in, books and cancels classes
+- **Admin** – manages trainers, classes, members and all bookings
+- **Member (User)** – registers, logs in, books and cancels their own classes
 
 ## UC1 – Manage Trainers
-An admin can create, view, update and delete trainers.
-- Creating a trainer with an email that already exists returns **409 Conflict**
-- Deleting a trainer who still has classes returns **409 Conflict**
-- Getting a trainer that doesn't exist returns **404 Not Found**
+An admin can create, view, update and delete trainers. Logged-in users can view them.
+- Creating a trainer with an email that already exists → **409 Conflict**
+- Deleting a trainer who still has classes → **409 Conflict**
+- Getting a trainer that doesn't exist → **404 Not Found**
+- A non-admin trying to create, update or delete → **403 Forbidden**
 
 ## UC2 – Manage Classes
-An admin can create, view, update and delete classes for a trainer.
-- Creating a class with a TrainerId that doesn't exist returns **400 Bad Request**
-- Capacity must be at least 1, otherwise **400 Bad Request**
+An admin can create, view, update and delete gym classes. Logged-in users can view them.
+- TrainerId that doesn't exist → **400 Bad Request**
+- Capacity less than 1 → **400 Bad Request**
+- Reducing capacity below existing bookings → **409 Conflict**
 
 ## UC3 – Manage Members
-A member can register. An admin can view, update and delete members.
-- Registering with an email already in use returns **409 Conflict**
+An admin can create, view, update and delete members.
+- Email already in use → **409 Conflict**
+- A non-admin trying to view members → **403 Forbidden**
 
 ## UC4 – Book a Class
-A logged-in member can book a class.
-- Success returns **201 Created**
-- Class is full, or the member already booked it → **409 Conflict**
+A logged-in member can book themselves into a class.
+- Success → **201 Created**
+- Class is full, or already booked by this member → **409 Conflict**
 - Class doesn't exist → **404 Not Found**
+- Booking on behalf of another member → **403 Forbidden**
 
 ## UC5 – Cancel a Booking
-A member can cancel their own booking.
-- Cancelling someone else's booking returns **403 Forbidden**
+A member can cancel their own booking. An admin can cancel any booking.
+- Success → **204 No Content**
+- Cancelling someone else's booking → **403 Forbidden**
 
 ## UC6 – Authentication
-Register and login return a JWT token.
-- Calling a protected endpoint without a token returns **401 Unauthorized**
+Users register and log in to receive a JWT.
+- Valid login → **200 OK** with token
+- Wrong email or password → **401 Unauthorized**
+- Calling a protected endpoint without a token → **401 Unauthorized**
+- Registering with an email that already exists → **409 Conflict**
