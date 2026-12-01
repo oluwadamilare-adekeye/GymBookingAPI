@@ -41,3 +41,27 @@ POST {{host}}/api/classes
 Content-Type: application/json
 
 { "title": "Bad", "startTime": "2026-12-09T19:00:00", "capacity": 0, "trainerId": 1 }
+
+### Members: get all (200)
+GET {{host}}/api/members
+
+### Members: create (201)
+POST {{host}}/api/members
+Content-Type: application/json
+
+{ "name": "Liam Doyle", "email": "liam@example.com" }
+
+### Members: duplicate email (409)
+POST {{host}}/api/members
+Content-Type: application/json
+
+{ "name": "Copy", "email": "sean@example.com" }
+
+### Members: update (204)
+PUT {{host}}/api/members/2
+Content-Type: application/json
+
+{ "name": "Niamh Kelly-Byrne", "email": "niamh@example.com" }
+
+### Members: not found (404)
+DELETE {{host}}/api/members/99
