@@ -32,4 +32,7 @@ public class MemberRepository(GymContext context) : IMemberRepository
         context.Members.Remove(member);
         await context.SaveChangesAsync();
     }
+    
+    public async Task<Member?> GetByUserIdAsync(string userId) =>
+        await context.Members.FirstOrDefaultAsync(m => m.UserId == userId);
 }

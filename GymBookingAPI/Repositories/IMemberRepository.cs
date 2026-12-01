@@ -10,4 +10,5 @@ public interface IMemberRepository
     Task AddAsync(Member member);
     Task UpdateAsync(Member member);
     Task DeleteAsync(Member member);
+    Task<Member?> GetByUserIdAsync(string userId);
 }
