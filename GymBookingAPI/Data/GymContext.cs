@@ -1,9 +1,12 @@
 ﻿using GymBookingAPI.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymBookingAPI.Data;
 
-public class GymContext(DbContextOptions<GymContext> options) : DbContext(options)
+// IdentityDbContext adds the user, role and login tables to our database
+public class GymContext(DbContextOptions<GymContext> options) : IdentityDbContext<IdentityUser>(options)
 {
     public DbSet<Trainer> Trainers => Set<Trainer>();
     public DbSet<GymClass> GymClasses => Set<GymClass>();
@@ -12,6 +15,8 @@ public class GymContext(DbContextOptions<GymContext> options) : DbContext(option
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder); // must be first - configures the Identity tables
+
         // Trainer 1 -> many GymClasses. Restrict = can't delete a trainer who still has classes (UC1)
         modelBuilder.Entity<GymClass>()
             .HasOne(c => c.Trainer)
