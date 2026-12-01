@@ -65,3 +65,33 @@ Content-Type: application/json
 
 ### Members: not found (404)
 DELETE {{host}}/api/members/99
+
+### Bookings: get all (200)
+GET {{host}}/api/bookings
+
+### Bookings: book Sean into Evening Circuits (201) - class now full
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{ "memberId": 1, "gymClassId": 3 }
+
+### Bookings: class full (409)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{ "memberId": 3, "gymClassId": 3 }
+
+### Bookings: already booked (409)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{ "memberId": 1, "gymClassId": 1 }
+
+### Bookings: class doesn't exist (404)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{ "memberId": 1, "gymClassId": 99 }
+
+### Bookings: cancel (204)
+DELETE {{host}}/api/bookings/1
