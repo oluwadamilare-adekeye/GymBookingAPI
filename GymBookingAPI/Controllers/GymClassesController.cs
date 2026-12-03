@@ -9,12 +9,15 @@ namespace GymBookingAPI.Controllers;
 [Route("api/classes")]
 public class GymClassesController(IGymClassRepository repo) : ControllerBase
 {
-    /// <summary>Gets all classes ordered by start time.</summary>
+    /// <summary>Gets classes, with optional filtering (trainer, date range, title search) and pagination.</summary>
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<GymClassDto>>> GetAll()
+    public async Task<ActionResult<PagedResult<GymClassDto>>> GetAll([FromQuery] GymClassQuery query)
     {
-        var classes = await repo.GetAllAsync();
-        return Ok(classes.Select(c => c.ToDto()));
+        var (items, total) = await repo.GetPagedAsync(query);
+        var totalPages = (int)Math.Ceiling(total / (double)query.PageSize);
+
+        return Ok(new PagedResult<GymClassDto>(
+            items.Select(c => c.ToDto()), query.Page, query.PageSize, total, totalPages));
     }
 
     /// <summary>Gets one class by id.</summary>
